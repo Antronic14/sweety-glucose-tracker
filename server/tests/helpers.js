@@ -4,6 +4,12 @@ import { prisma } from '../src/config/prisma.js';
 import { getTodayInTimezone } from '../src/utils/dateUtils.js';
 
 export async function resetDatabase() {
+  const dbUrl = process.env.DATABASE_URL || '';
+  if (process.env.NODE_ENV !== 'test' || !dbUrl.includes('test')) {
+    throw new Error(
+      `Refusing to run destructive test reset against non-test database (NODE_ENV=${process.env.NODE_ENV}, DATABASE_URL=${dbUrl}).`
+    );
+  }
   await prisma.reading.deleteMany();
   await prisma.user.deleteMany();
 }
