@@ -252,6 +252,8 @@ Application URL: `http://localhost:5173`
 
 ## 10. Docker Setup
 
+> **Verification Note**: Docker and Docker Compose are not installed in the development environment where this submission was built, so `docker compose up --build` has been reviewed statically but **has not been executed locally**. Manual PostgreSQL local setup, migrations, seeding, tests, and browser flows have all been executed and verified.
+
 1. Copy the root environment template:
 
    ```bash

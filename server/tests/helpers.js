@@ -3,13 +3,36 @@ import app from '../src/app.js';
 import { prisma } from '../src/config/prisma.js';
 import { getTodayInTimezone } from '../src/utils/dateUtils.js';
 
+const ALLOWED_TEST_DATABASES = new Set(['sweety_test']);
+
 export async function resetDatabase() {
   const dbUrl = process.env.DATABASE_URL || '';
-  if (process.env.NODE_ENV !== 'test' || !dbUrl.includes('test')) {
+  if (process.env.NODE_ENV !== 'test') {
     throw new Error(
-      `Refusing to run destructive test reset against non-test database (NODE_ENV=${process.env.NODE_ENV}, DATABASE_URL=${dbUrl}).`
+      `Refusing to run destructive test reset when NODE_ENV is "${process.env.NODE_ENV}". Expected "test".`
     );
   }
+
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(dbUrl);
+  } catch {
+    throw new Error('Refusing to run destructive test reset: DATABASE_URL is missing or invalid.');
+  }
+
+  if (parsedUrl.protocol !== 'postgresql:' && parsedUrl.protocol !== 'postgres:') {
+    throw new Error(
+      `Refusing to run destructive test reset: unsupported protocol "${parsedUrl.protocol}".`
+    );
+  }
+
+  const dbName = decodeURIComponent(parsedUrl.pathname.replace(/^\/+/, '').split('/')[0] || '');
+  if (!ALLOWED_TEST_DATABASES.has(dbName)) {
+    throw new Error(
+      `Refusing to run destructive test reset against database "${dbName}". Allowed test databases: ${Array.from(ALLOWED_TEST_DATABASES).join(', ')}.`
+    );
+  }
+
   await prisma.reading.deleteMany();
   await prisma.user.deleteMany();
 }
