@@ -1,0 +1,32 @@
+{
+  "name": "sweety-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sweety - Personal Blood Glucose Tracker monorepo",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "install:all": "npm install",
+    "dev:server": "npm --workspace=server run dev",
+    "dev:client": "npm --workspace=client run dev",
+    "build": "npm --workspace=client run build",
+    "lint": "npm --workspace=server run lint && npm --workspace=client run lint",
+    "format": "prettier --write \"server/src/**/*.js\" \"server/tests/**/*.js\" \"server/prisma/*.js\" \"client/src/**/*.{js,jsx,css}\"",
+    "format:check": "prettier --check \"server/src/**/*.js\" \"server/tests/**/*.js\" \"server/prisma/*.js\" \"client/src/**/*.{js,jsx,css}\"",
+    "test:server": "npm --workspace=server test",
+    "test:client": "npm --workspace=client test",
+    "test": "npm --workspace=server test && npm --workspace=client test",
+    "db:migrate": "npm --workspace=server run db:migrate",
+    "db:migrate:deploy": "npm --workspace=server run db:migrate:deploy",
+    "db:seed": "npm --workspace=server run db:seed"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
